@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learner.io — Your Personal Learning Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<nav class="nav glass">
+  <a class="brand" href="#"><span class="brand-mark">◈</span> Learner<span class="brand-accent">.io</span></a>
+  <div class="nav-links">
+    <a href="#generator">Roadmap</a><a href="#roadmap">Tracker</a><a href="#how">How it works</a>
+  </div>
+  <div class="nav-right">
+    <span class="nav-progress" id="navProgress">0% complete</span>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('generator').scrollIntoView({behavior:'smooth'})">New roadmap</button>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">✦ PS 20 · Personalised Adaptive Roadmap</span>
+    <h1>Learn a new language.<br><span class="grad">Without the overwhelm.</span></h1>
+    <p>Pick a skill, tell us your weeks and hours — we build a realistic week-by-week path with explained topics, notes, practice tasks and quizzes. Track every day. Adapt when life happens.</p>
+    <div class="hero-stats">
+      <div class="hstat"><strong id="hsTopics">—</strong><span>topics</span></div>
+      <div class="hstat"><strong id="hsWeeks">—</strong><span>weeks planned</span></div>
+      <div class="hstat"><strong id="hsHours">—</strong><span>total hours</span></div>
+      <div class="hstat"><strong id="hsStreak">0 🔥</strong><span>day streak</span></div>
+    </div>
+    <div class="hero-points">
+      <span>✓ Prerequisite-ordered</span><span>✓ Fits your schedule</span><span>✓ Notes + quizzes built in</span>
+    </div>
+  </div>
+
+  <section class="generator glass" id="generator">
+    <div class="gen-head">
+      <h2>Build your roadmap</h2>
+      <p>30 seconds. No sign-up needed — progress saves on this device.</p>
+    </div>
+
+    <label class="field-label">1 · Choose a skill</label>
+    <div class="skill-grid" id="skillGrid"></div>
+    <div class="custom-row" id="customRow" hidden>
+      <input id="customSkill" type="text" placeholder="e.g. TypeScript, Kotlin, Excel…" maxlength="40">
+      <span class="hint">We'll generate a starter path for it.</span>
+    </div>
+
+    <label class="field-label">2 · Your level</label>
+    <div class="seg" id="levelSeg">
+      <button data-level="Beginner" class="seg-btn active">🌱 Beginner</button>
+      <button data-level="Intermediate" class="seg-btn">⚡ Intermediate</button>
+      <button data-level="Advanced" class="seg-btn">🚀 Advanced</button>
+    </div>
+
+    <div class="slider-block">
+      <div class="slider-top"><label>3 · Weeks available</label><output id="weeksOut">12 weeks</output></div>
+      <input type="range" id="weeksRange" min="2" max="24" value="12" step="1">
+      <div class="slider-top" style="margin-top:14px"><label>4 · Hours per study day</label><output id="hpdOut">2 hrs/day</output></div>
+      <input type="range" id="hpdRange" min="0.5" max="6" value="2" step="0.5">
+    </div>
+
+    <label class="field-label">5 · Days per week</label>
+    <div class="seg" id="dpwSeg">
+      <button data-dpw="3" class="seg-btn">3 days</button>
+      <button data-dpw="4" class="seg-btn">4 days</button>
+      <button data-dpw="5" class="seg-btn active">5 days</button>
+      <button data-dpw="6" class="seg-btn">6 days</button>
+      <button data-dpw="7" class="seg-btn">7 days</button>
+    </div>
+
+    <div class="gen-summary" id="genSummary"></div>
+    <button class="btn btn-primary btn-block" id="generateBtn">Generate my roadmap →</button>
+    <p class="gen-note">Topics are ordered by prerequisites and packed into weeks that never exceed your weekly capacity.</p>
+  </section>
+</header>
+
+<main>
+  <section class="roadmap-wrap" id="roadmap" hidden>
+    <div class="rm-head glass">
+      <div>
+        <span class="eyebrow" id="rmSkillEyebrow">Your roadmap</span>
+        <h2 id="rmTitle">—</h2>
+        <div class="chips" id="rmChips"></div>
+      </div>
+      <div class="rm-actions">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="ring-bg"/><circle cx="40" cy="40" r="34" class="ring-fg" id="ringFg"/></svg>
+          <span id="ringPct">0%</span>
+        </div>
+        <div class="action-col">
+          <button class="btn btn-ghost btn-sm" onclick="reschedule()">↻ Missed a week? Reschedule</button>
+          <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨 Print / Save PDF</button>
+          <button class="btn btn-ghost btn-sm danger" onclick="resetAll()">Reset roadmap</button>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <p class="progress-caption" id="progressCaption"></p>
+    </div>
+
+    <div class="tracker-bar glass">
+      <div class="tracker-label">📅 Weekly tracker <span id="trackerSummary"></span></div>
+      <div class="week-pills" id="weekPills"></div>
+      <div class="tracker-tools">
+        <input id="topicSearch" type="search" placeholder="🔍 Search topics…">
+        <select id="weekFilter"><option value="all">All weeks</option><option value="current">Current week</option><option value="done">Completed</option><option value="todo">Remaining</option></select>
+      </div>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+    <div class="empty-note" id="emptyNote" hidden>No topics match your filter. <button onclick="clearFilter()">Clear filter</button></div>
+  </section>
+
+  <section class="how" id="how">
+    <h2>How Learner.io works</h2>
+    <div class="how-grid">
+      <div class="how-card glass"><span class="how-ico">🎯</span><h3>1 · You set the constraints</h3><p>Skill, level, weeks, hours/day and days/week. That's all we need — no 200-topic dump.</p></div>
+      <div class="how-card glass"><span class="how-ico">🧩</span><h3>2 · Engine orders & packs</h3><p>Topics are topologically sorted by prerequisites, then packed into weeks respecting your weekly capacity. Big topics split across weeks.</p></div>
+      <div class="how-card glass"><span class="how-ico">📝</span><h3>3 · Learn with support</h3><p>Every topic ships with an explanation, example code, practice checklist, personal notes and a 3-question quiz.</p></div>
+      <div class="how-card glass"><span class="how-ico">🔁</span><h3>4 · Track & adapt</h3><p>Tick study days, log real hours, mark topics done. Missed a week? One click reschedules unfinished work forward.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p><strong>Learner.io</strong> · PS 20 — Personalised Adaptive Learning Roadmap · Progress is stored locally in your browser.</p>
+</footer>
+
+<div class="quiz-modal" id="quizModal" hidden>
+  <div class="quiz-card glass">
+    <div class="quiz-head"><h3 id="quizTitle">Practice quiz</h3><button class="icon-btn" onclick="closeQuiz()">✕</button></div>
+    <div id="quizBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
